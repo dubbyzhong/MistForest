@@ -1,10 +1,13 @@
 /MistForest-win
 bin
 obj
-docs
+docs/*
+!docs/rule*
 .vscode/
 .marscode
 Temp
 Library
 Logs
 UserSettings
+.vsconfig
+
