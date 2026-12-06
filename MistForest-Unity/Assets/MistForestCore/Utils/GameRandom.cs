@@ -5,9 +5,14 @@ namespace MistForest.Core.Utils
 {
     public struct GameRandom
     {
-        private ulong _seed;
+        private ulong _state;
+        private readonly ulong _increment;
 
-        private GameRandom(ulong seed) => _seed = seed;
+        private GameRandom(ulong state, ulong increment)
+        {
+            _state = state;
+            _increment = increment;
+        }
 
         public static GameRandom? New(ulong seed)
         {
@@ -15,24 +20,49 @@ namespace MistForest.Core.Utils
             {
                 seed = GameConsts.DefaultSeed;
             }
-            return new(seed);
+            const ulong sequence = 0xda3e39cb94b95bdbUL;
+            ulong increment = (sequence << 1) | 1;
+            ulong state = 0;
+            GameRandom result = new(state, increment);
+            _ = result.NextUIntWithoutRange();
+            result._state += seed;
+            _ = result.NextUIntWithoutRange();
+            return result;
         }
 
-        private ulong NextULong()
+        private uint NextUIntWithoutRange()
         {
-            ulong x = _seed;
-            x ^= x << 13;
-            x ^= x >> 7;
-            x ^= x << 17;
-            _seed = x;
-            return x;
+            ulong old = _state;
+            _state = old * 6364136223846793005UL + _increment;
+
+            uint xorShifted = (uint)(((old >> 18) ^ old) >> 27);
+            int rot = (int)(old >> 59);
+            return (xorShifted >> rot) | (xorShifted << ((-rot) & 31));
         }
 
-        public int? NextInt(int min, int max)
+        public int? NextInt(Range range)
         {
+            int min = range.Start.Value;
+            int max = range.End.Value;
             if (min >= max)
                 return null;
-            return (int)(NextULong() >> 33) % (max - min) + min;
+            long len = (long)max - min;
+            if (len == 1)
+            {
+                return min;
+            }
+
+            ulong ulen = (ulong)len;
+            ulong threshold = ((1UL << 32) - ulen) % ulen;
+
+            while (true)
+            {
+                uint value = NextUIntWithoutRange();
+                if (value >= threshold)
+                {
+                    return (int)((long)(value % ulen) + min);
+                }
+            }
         }
     }
 }

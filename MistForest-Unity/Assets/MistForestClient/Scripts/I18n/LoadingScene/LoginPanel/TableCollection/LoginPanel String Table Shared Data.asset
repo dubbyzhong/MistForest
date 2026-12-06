@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: LoginPanel String Table Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: LoginPanel String Table
+  m_TableCollectionNameGuidString: f4de92eece99205e3ab9d0c43327e42e
+  m_Entries:
+  - m_Id: 10083434496
+    m_Key: User
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149149777920
+    m_Key: Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 768287768576
+    m_Key: RememberAccount
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1064695037952
+    m_Key: Login_Button
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1237764603904
+    m_Key: AutoLogin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1649250992128
+    m_Key: GuestLogin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1744704962560
+    m_Key: Register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 292887791468544
+    m_Key: ConnectFailedTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 293117664493568
+    m_Key: ConnectFailedContent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 296782295007232
+    m_Key: AutoLoginExpiredContent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297715183714304
+    m_Key: AutoLoginExpiredTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298346879451136
+    m_Key: ServerErrorTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903168
+    m_Key: ServerErrorContent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903169
+    m_Key: GuestNameTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903170
+    m_Key: GuestNameHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903171
+    m_Key: GuestNamePlaceholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903172
+    m_Key: GuestNameConfirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903173
+    m_Key: GuestNameRandomize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903174
+    m_Key: GuestNameRequired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903175
+    m_Key: GuestNameInvalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903176
+    m_Key: GuestNameConflict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723520
+    m_Key: GuestNameError
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723521
+    m_Key: Connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723522
+    m_Key: RegisterEmail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723523
+    m_Key: RegisterUsername
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723524
+    m_Key: RegisterPassword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723525
+    m_Key: RegisterConfirmPassword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723526
+    m_Key: RegisterVerificationCode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723527
+    m_Key: RegisterSendCode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723528
+    m_Key: RegisterResendCode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723529
+    m_Key: RegisterBack
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723530
+    m_Key: RegisterHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723531
+    m_Key: RegisterPasswordMismatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723532
+    m_Key: RegisterEmailInvalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723533
+    m_Key: RegisterUsernameInvalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723534
+    m_Key: RegisterPasswordInvalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723535
+    m_Key: RegisterCodeSent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723536
+    m_Key: RegisterCodeInvalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723537
+    m_Key: RegisterCodeExpired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723538
+    m_Key: RegisterTooManyRequests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723539
+    m_Key: RegisterDeliveryUnavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723540
+    m_Key: RegisterServerError
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723541
+    m_Key: RegisterNetworkError
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723542
+    m_Key: RegisterInvalidInput
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723543
+    m_Key: RegisterUsernameTaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723544
+    m_Key: RegisterEmailTaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723545
+    m_Key: RegisterSuccess
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723546
+    m_Key: LoginErrorTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723547
+    m_Key: LoginInputRequired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723548
+    m_Key: LoginAccountNotFound
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723549
+    m_Key: LoginWrongPassword
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723550
+    m_Key: LoginSuccess
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 8299402163553042541
+  references:
+    version: 2
+    RefIds:
+    - rid: 8299402163553042541
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1794657744724

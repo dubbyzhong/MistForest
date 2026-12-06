@@ -1,0 +1,30 @@
+{
+  "loginTableGuid": "f4de92eece99205e3ab9d0c43327e42e",
+  "guestTableGuid": "84313b3f39c8f2f0da4481486cdc7b0d",
+  "loginIds": {
+    "GuestNameTitle": 298454496903169,
+    "GuestNameHint": 298454496903170,
+    "GuestNamePlaceholder": 298454496903171,
+    "GuestNameConfirm": 298454496903172,
+    "GuestNameRandomize": 298454496903173,
+    "GuestNameRequired": 298454496903174,
+    "GuestNameInvalid": 298454496903175,
+    "GuestNameConflict": 298454496903176
+  },
+  "guestIds": {
+    "Lost": 1,
+    "MistSeeking": 2,
+    "Lurking": 3,
+    "WindListening": 4,
+    "Sylvan": 5,
+    "Nameless": 6,
+    "Wanderer": 7,
+    "Sentinel": 8,
+    "Hunter": 9,
+    "Ranger": 10,
+    "Sprite": 11,
+    "Thief": 12
+  },
+  "maximumEnglishNameLength": 26,
+  "maximumChineseNameLength": 10
+}

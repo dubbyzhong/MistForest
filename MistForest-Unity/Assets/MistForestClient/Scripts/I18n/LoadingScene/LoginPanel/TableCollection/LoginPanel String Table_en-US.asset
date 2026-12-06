@@ -1,0 +1,231 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: LoginPanel String Table_en-US
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en-US
+  m_SharedData: {fileID: 11400000, guid: f4de92eece99205e3ab9d0c43327e42e, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 10083434496
+    m_Localized: User
+    m_Metadata:
+      m_Items: []
+  - m_Id: 149149777920
+    m_Localized: Password
+    m_Metadata:
+      m_Items: []
+  - m_Id: 768287768576
+    m_Localized: Remember Account
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1064695037952
+    m_Localized: LOG IN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1237764603904
+    m_Localized: Automatic Login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1649250992128
+    m_Localized: Guest Login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1744704962560
+    m_Localized: Register
+    m_Metadata:
+      m_Items: []
+  - m_Id: 292887791468544
+    m_Localized: Connect Failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 293117664493568
+    m_Localized: Connecting server failed, please check your network connection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 296782295007232
+    m_Localized: Your auto-login session has expired. Please re-login
+    m_Metadata:
+      m_Items: []
+  - m_Id: 297715183714304
+    m_Localized: Auto-Login Expired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298346879451136
+    m_Localized: Server Error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903168
+    m_Localized: Something went wrong on our end, please try again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903169
+    m_Localized: Guest Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903170
+    m_Localized: Roll a name, or type your own
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903171
+    m_Localized: Enter a name (up to 32 characters)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903172
+    m_Localized: Confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903173
+    m_Localized: Random name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903174
+    m_Localized: Please enter a guest name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903175
+    m_Localized: "Use 1\u201332 characters for your name"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 298454496903176
+    m_Localized: That name is taken. Try another
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723520
+    m_Localized: Name Error
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723521
+    m_Localized: "Connecting"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723522
+    m_Localized: "Email"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723523
+    m_Localized: "Username"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723524
+    m_Localized: "Password"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723525
+    m_Localized: "Confirm password"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723526
+    m_Localized: "Verification code"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723527
+    m_Localized: "Send code"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723528
+    m_Localized: "Resend code"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723529
+    m_Localized: "Back to login"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723530
+    m_Localized: "Enter your details and verify your email"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723531
+    m_Localized: "Passwords do not match"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723532
+    m_Localized: "Enter a valid email (up to 254 characters)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723533
+    m_Localized: "Use 1\u201332 characters without @ for your username"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723534
+    m_Localized: "Use 6\u201320 characters for your password"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723535
+    m_Localized: "Check your inbox. The code may take a moment"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723536
+    m_Localized: "Code incorrect or expired. Request a new one"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723537
+    m_Localized: "Code expired. Request a new one"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723538
+    m_Localized: "Too many requests. Please try again later"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723539
+    m_Localized: "Email delivery is unavailable. Try again later"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723540
+    m_Localized: "Server unavailable. Please try again later"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723541
+    m_Localized: "Connection failed. Check your network and retry"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723542
+    m_Localized: "Check your details and try again"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723543
+    m_Localized: "That username is taken. Try another"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723544
+    m_Localized: "This email is registered. Log in or use another"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723545
+    m_Localized: "Registered successfully. Log in with your new account"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723546
+    m_Localized: "Login failed"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723547
+    m_Localized: "Enter your username or email and password"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723548
+    m_Localized: "No account matches that username or email"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723549
+    m_Localized: "Incorrect password"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1867060703723550
+    m_Localized: "Logged in"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds: []

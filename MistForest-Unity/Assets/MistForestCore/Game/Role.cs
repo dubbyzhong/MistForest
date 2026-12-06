@@ -15,6 +15,7 @@ namespace MistForest.Core.GameRefactored
         public int Id { get; internal set; }
         public int PlayerId { get; internal set; }
         public bool Alive => GetUnits().AsEnumerable().Any(unit => unit.Alive);
+        public bool Alive => GetUnits().AsEnumerable().Any(unit => unit.Alive);
         public bool IsFirstAction =>
             GetUnits()
                 .AsEnumerable()
@@ -730,7 +731,7 @@ namespace MistForest.Core.GameRefactored
                 }
                 if (filteredNodes.Count > 0)
                 {
-                    int randomIndex = game.Board.Random.NextInt(0, filteredNodes.Count)!.Value;
+                    int randomIndex = game.Board.Random.NextInt(0..filteredNodes.Count)!.Value;
                     game.Events.Add(
                         WhirlpoolAttachEvent.New(Id, GetPath(filteredNodes[randomIndex]))
                     );
