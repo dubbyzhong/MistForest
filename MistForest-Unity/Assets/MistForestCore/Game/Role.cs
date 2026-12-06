@@ -15,7 +15,6 @@ namespace MistForest.Core.GameRefactored
         public int Id { get; internal set; }
         public int PlayerId { get; internal set; }
         public bool Alive => GetUnits().AsEnumerable().Any(unit => unit.Alive);
-        public bool Alive => GetUnits().AsEnumerable().Any(unit => unit.Alive);
         public bool IsFirstAction =>
             GetUnits()
                 .AsEnumerable()

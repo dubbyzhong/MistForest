@@ -19,7 +19,8 @@ namespace MistForest.Core.GameRefactored.Roles
 
     public class HiddenWolfTransform : Action, IHiddenWolfAction
     {
-        public static HiddenWolfTransform New(int callerUnitId) => new() { CallerUnitId = callerUnitId };
+        public static HiddenWolfTransform New(int callerUnitId) =>
+            new() { CallerUnitId = callerUnitId };
     }
 
     public class HiddenWolfAttack : Action, IHiddenWolfAction
@@ -97,20 +98,34 @@ namespace MistForest.Core.GameRefactored.Roles
     {
         public HiddenWolfForm Form { get; private set; }
         public bool HasTransformedThisTurn { get; private set; }
+
         // MoveUsed counts movement within the current pre-attack or post-attack phase.
-        protected override int MoveDistance => Form == HiddenWolfForm.Human
-            ? HiddenWolfConsts.HiddenWolfHumanMoveDistance
+        protected override int MoveDistance =>
+            Form == HiddenWolfForm.Human ? HiddenWolfConsts.HiddenWolfHumanMoveDistance
             : AttackUsed == 0 ? HiddenWolfConsts.HiddenWolfWolfMoveDistance
             : HiddenWolfConsts.HiddenWolfPostAttackMoveDistance;
-        public override int AttackRange => Form == HiddenWolfForm.Human
-            ? HiddenWolfConsts.HiddenWolfHumanAttackRange : HiddenWolfConsts.HiddenWolfWolfAttackRange;
+        public override int AttackRange =>
+            Form == HiddenWolfForm.Human
+                ? HiddenWolfConsts.HiddenWolfHumanAttackRange
+                : HiddenWolfConsts.HiddenWolfWolfAttackRange;
         public int AttackDamage => HiddenWolfConsts.HiddenWolfAttackDamage;
         public override bool CanBeDetected => Form != HiddenWolfForm.Human;
         public override bool CanBeAttached => Form != HiddenWolfForm.Human;
-        private bool CanMoveGeneral => Alive && !End && MoveUsed < MoveDistance
+        private bool CanMoveGeneral =>
+            Alive
+            && !End
+            && MoveUsed < MoveDistance
             && (Form == HiddenWolfForm.Wolf || AttackUsed == 0);
-        private bool CanAttackGeneral => Alive && !End && AttackUsed == 0
-            && MoveUsed <= (Form == HiddenWolfForm.Wolf ? HiddenWolfConsts.HiddenWolfPreAttackMoveDistance : 0);
+        private bool CanAttackGeneral =>
+            Alive
+            && !End
+            && AttackUsed == 0
+            && MoveUsed
+                <= (
+                    Form == HiddenWolfForm.Wolf
+                        ? HiddenWolfConsts.HiddenWolfPreAttackMoveDistance
+                        : 0
+                );
 
         private HiddenWolfUnit() { }
 
@@ -135,7 +150,9 @@ namespace MistForest.Core.GameRefactored.Roles
         public override bool HasAction(Action action) => action is IHiddenWolfAction;
 
         public override bool ReportsSilence => Form != HiddenWolfForm.Human;
-        internal bool CanTransform() => Alive && !End && !IsSilenced && IsFirstAction && !HasTransformedThisTurn;
+
+        internal bool CanTransform() =>
+            Alive && !End && !IsSilenced && IsFirstAction && !HasTransformedThisTurn;
 
         internal void Transform(Game game)
         {
@@ -151,9 +168,11 @@ namespace MistForest.Core.GameRefactored.Roles
 
         protected override int ReduceDirectDamage(int strength, DamageType damageType)
         {
-            return (Form == HiddenWolfForm.Human && damageType == DamageType.Ranged)
+            return
+                (Form == HiddenWolfForm.Human && damageType == DamageType.Ranged)
                 || (Form == HiddenWolfForm.Wolf && damageType == DamageType.Melee)
-                ? strength / 2 : strength;
+                ? strength / 2
+                : strength;
         }
 
         public override void PrepareTurn(Game game)
@@ -193,12 +212,14 @@ namespace MistForest.Core.GameRefactored.Roles
         public override UnitView GetView(Game game)
         {
             bool active = Alive && !End;
-            bool canBuild = active && IsFirstAction
-                && !game.Board.GetGrid(Position)!.HasBlockingBuilding(game);
+            bool canBuild =
+                active && IsFirstAction && !game.Board.GetGrid(Position)!.HasBlockingBuilding(game);
             return HiddenWolfUnitView.New(
-                canMoveGrids: Box.New(CanMoveGeneral
-                    ? MoveEntries(game)
-                    : Array.Empty<(Node node, int distance, Node? lastNode)>()),
+                canMoveGrids: Box.New(
+                    CanMoveGeneral
+                        ? MoveEntries(game)
+                        : Array.Empty<(Node node, int distance, Node? lastNode)>()
+                ),
                 canAttackGrids: Box.New(CanAttackGeneral ? AttackNodes(game) : Array.Empty<Node>()),
                 canBuildFortGrids: Box.New(canBuild ? BuildFortNodes(game) : Array.Empty<Node>()),
                 canBuildWallGrids: Box.New(canBuild ? BuildWallNodes(game) : Array.Empty<Node>()),
@@ -212,16 +233,26 @@ namespace MistForest.Core.GameRefactored.Roles
         internal void HiddenWolfAttack(HiddenWolfAttack attack, Game game)
         {
             ++AttackUsed;
-            DamageType damageType = Form == HiddenWolfForm.Human ? DamageType.Ranged : DamageType.Melee;
-            var (unitIds, buildingId) = ResolveSingleGridAttack(attack.Target, AttackDamage, damageType, game);
+            DamageType damageType =
+                Form == HiddenWolfForm.Human ? DamageType.Ranged : DamageType.Melee;
+            var (unitIds, buildingId) = ResolveSingleGridAttack(
+                attack.Target,
+                AttackDamage,
+                damageType,
+                game
+            );
             game.Events.Add(HiddenWolfAttackEvent.New(Id, unitIds, buildingId, attack.Target));
             if (Form == HiddenWolfForm.Wolf)
             {
                 MoveUsed = 0;
                 _lastMoveEntries = null;
                 Unit? nearest = NearestEnemy(attack.Target, game);
-                int? distance = nearest is null ? null : game.Board.Distance(attack.Target, nearest.Position);
-                game.Events.Add(HiddenWolfInstinctEvent.New(game.PlayerIdFromUnitId(Id), Id, distance));
+                int? distance = nearest is null
+                    ? null
+                    : game.Board.Distance(attack.Target, nearest.Position);
+                game.Events.Add(
+                    HiddenWolfInstinctEvent.New(game.PlayerIdFromUnitId(Id), Id, distance)
+                );
             }
         }
 
@@ -240,8 +271,11 @@ namespace MistForest.Core.GameRefactored.Roles
                 {
                     foreach (Unit unit in role.GetUnits())
                     {
-                        if (!unit.Alive || !unit.CanBeDetected
-                            || game.Board.Distance(origin, unit.Position) is not int distance)
+                        if (
+                            !unit.Alive
+                            || !unit.CanBeDetected
+                            || game.Board.Distance(origin, unit.Position) is not int distance
+                        )
                         {
                             continue;
                         }
@@ -261,7 +295,7 @@ namespace MistForest.Core.GameRefactored.Roles
             {
                 0 => null,
                 1 => nearest[0],
-                _ => nearest[game.Board.Random.NextInt(0, nearest.Count)!.Value],
+                _ => nearest[game.Board.Random.NextInt(0..nearest.Count)!.Value],
             };
         }
     }
@@ -273,7 +307,8 @@ namespace MistForest.Core.GameRefactored.Roles
         public bool CanTransform { get; private set; }
         public int TemporaryShield { get; private set; }
 
-        private HiddenWolfUnitView(Node[] canAttackGrids) : base(null!, null!, null!, null!)
+        private HiddenWolfUnitView(Node[] canAttackGrids)
+            : base(null!, null!, null!, null!)
         {
             CanAttackGrids = canAttackGrids;
         }
@@ -286,7 +321,8 @@ namespace MistForest.Core.GameRefactored.Roles
             Box<Node[]> canDemolishGrids,
             HiddenWolfForm form = HiddenWolfForm.Human,
             bool canTransform = false,
-            int temporaryShield = 0)
+            int temporaryShield = 0
+        )
         {
             if (canAttackGrids.TryTake() is not Node[] attackGrids)
             {
@@ -298,8 +334,15 @@ namespace MistForest.Core.GameRefactored.Roles
                 CanTransform = canTransform,
                 TemporaryShield = temporaryShield,
             };
-            return NewBase(target, canMoveGrids, canBuildFortGrids, canBuildWallGrids, canDemolishGrids)
-                ? target : null;
+            return NewBase(
+                target,
+                canMoveGrids,
+                canBuildFortGrids,
+                canBuildWallGrids,
+                canDemolishGrids
+            )
+                ? target
+                : null;
         }
 
         public override UnitView Clone()
@@ -320,7 +363,12 @@ namespace MistForest.Core.GameRefactored.Roles
         private HiddenWolfAttackEvent(int attackerId, int[] unitIds, int? buildingId, Node target)
             : base(attackerId, unitIds, buildingId, target) { }
 
-        public static HiddenWolfAttackEvent New(int attackerId, int[] unitIds, int? buildingId, Node target)
+        public static HiddenWolfAttackEvent New(
+            int attackerId,
+            int[] unitIds,
+            int? buildingId,
+            Node target
+        )
         {
             return new(attackerId, unitIds, buildingId, target);
         }
@@ -338,7 +386,8 @@ namespace MistForest.Core.GameRefactored.Roles
             Form = form;
         }
 
-        public static HiddenWolfTransformEvent New(int unitId, HiddenWolfForm form) => new(unitId, form);
+        public static HiddenWolfTransformEvent New(int unitId, HiddenWolfForm form) =>
+            new(unitId, form);
     }
 
     /// <summary>Distance from the attack grid to the nearest detectable enemy after a wolf attack.</summary>
@@ -357,8 +406,8 @@ namespace MistForest.Core.GameRefactored.Roles
 
         public override bool IsVisibleTo(int playerId) => playerId == PlayerId;
 
-        public static HiddenWolfInstinctEvent New(int playerId, int unitId, int? distance)
-            => new(playerId, unitId, distance);
+        public static HiddenWolfInstinctEvent New(int playerId, int unitId, int? distance) =>
+            new(playerId, unitId, distance);
     }
 
     public class HiddenWolfUnitBuilder : UnitBuilder
@@ -382,7 +431,8 @@ namespace MistForest.Core.GameRefactored.Roles
     {
         public Node Position { get; private set; }
 
-        private HiddenWolfBuilder(UnitBuilder[] unitBuilder) : base(unitBuilder) { }
+        private HiddenWolfBuilder(UnitBuilder[] unitBuilder)
+            : base(unitBuilder) { }
 
         public static HiddenWolfBuilder? New(UnitBuilder[] unitBuilder, Node position)
         {

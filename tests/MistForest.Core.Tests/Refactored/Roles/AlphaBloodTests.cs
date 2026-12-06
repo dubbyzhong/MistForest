@@ -3,47 +3,79 @@ using MistForest.Core.GameRefactored;
 using MistForest.Core.GameRefactored.Roles;
 using MistForest.Core.Utils;
 using Xunit;
+using static MistForest.Core.Consts.CombatConsts;
 using static MistForest.Core.GameMap.Board;
 using static MistForest.Core.GameRefactored.PlayerBuilder;
 using GameAction = MistForest.Core.GameRefactored.Action;
-using static MistForest.Core.Consts.CombatConsts;
 
 namespace MistForest.Core.Tests.Refactored.Roles
 {
     public class AlphaBloodTests
     {
-        private static Game MakeGame(bool withAlly, params (int row, int col, bool detectable, bool alive)[] targets)
-            => MakeGame(withAlly, 0, targets);
+        private static Game MakeGame(
+            bool withAlly,
+            params (int row, int col, bool detectable, bool alive)[] targets
+        ) => MakeGame(withAlly, 0, targets);
 
-        private static Game MakeGame(bool withAlly, int firstPlayerId,
-            params (int row, int col, bool detectable, bool alive)[] targets)
+        private static Game MakeGame(
+            bool withAlly,
+            int firstPlayerId,
+            params (int row, int col, bool detectable, bool alive)[] targets
+        )
         {
             GameMode mode = GameMode.SelfDefine.New(7, 7);
             Board board = Board.FromMode(mode, out _)!;
             List<RoleBuilder> own = new()
             {
-                AlphaBuilder.New(new UnitBuilder[] { new AlphaUnitBuilder() }, board.At(3, 3)!.Value)!,
+                AlphaBuilder.New(
+                    new UnitBuilder[] { new AlphaUnitBuilder() },
+                    board.At(3, 3)!.Value
+                )!,
             };
             List<RoleBuilder> enemies = new()
             {
-                new DetectionRoleBuilder(targets.Select(target => (UnitBuilder)new DetectionUnitBuilder(
-                    board.At(target.row, target.col)!.Value, target.detectable, target.alive)).ToArray()),
+                new DetectionRoleBuilder(
+                    targets
+                        .Select(target =>
+                            (UnitBuilder)
+                                new DetectionUnitBuilder(
+                                    board.At(target.row, target.col)!.Value,
+                                    target.detectable,
+                                    target.alive
+                                )
+                        )
+                        .ToArray()
+                ),
             };
             if (withAlly)
             {
-                own.Add(WolfBuilder.New(new UnitBuilder[] { new WolfUnitBuilder() }, board.At(3, 4)!.Value)!);
-                enemies.Add(WolfBuilder.New(new UnitBuilder[] { new WolfUnitBuilder() }, board.At(7, 7)!.Value)!);
+                own.Add(
+                    WolfBuilder.New(
+                        new UnitBuilder[] { new WolfUnitBuilder() },
+                        board.At(3, 4)!.Value
+                    )!
+                );
+                enemies.Add(
+                    WolfBuilder.New(
+                        new UnitBuilder[] { new WolfUnitBuilder() },
+                        board.At(7, 7)!.Value
+                    )!
+                );
             }
             GameBuilder builder = new();
             Assert.NotNull(builder.SetMode(Box.New(mode)));
             Assert.NotNull(builder.SetBoard(Box.New(board)));
-            Assert.NotNull(builder.SetPlayers(Box.New(new List<PlayerBuilder> { New(own)!, New(enemies)! })));
+            Assert.NotNull(
+                builder.SetPlayers(Box.New(new List<PlayerBuilder> { New(own)!, New(enemies)! }))
+            );
             Assert.NotNull(builder.SetFirstPlayerId(firstPlayerId));
             return builder.Build()!;
         }
 
         private static AlphaUnit Alpha(Game game) => Assert.IsType<AlphaUnit>(game.GetUnit(0));
-        private static AlphaBloodResultEvent Result(Game game) => Assert.Single(game.Events.OfType<AlphaBloodResultEvent>());
+
+        private static AlphaBloodResultEvent Result(Game game) =>
+            Assert.Single(game.Events.OfType<AlphaBloodResultEvent>());
 
         [Fact]
         public static void Blood_UsesDistanceDespiteWallsAndKeepsPositionSnapshotPrivate()
@@ -77,7 +109,12 @@ namespace MistForest.Core.Tests.Refactored.Roles
         [Fact]
         public static void Blood_ExcludesAlliesDeadUnitsAndUndetectableUnits()
         {
-            Game game = MakeGame(true, (3, 3, false, true), (3, 4, true, false), (3, 5, true, true));
+            Game game = MakeGame(
+                true,
+                (3, 3, false, true),
+                (3, 4, true, false),
+                (3, 5, true, true)
+            );
 
             Assert.True(game.ExecuteAction(AlphaBlood.New(0)));
 
@@ -101,11 +138,16 @@ namespace MistForest.Core.Tests.Refactored.Roles
             HashSet<Node> chosen = new();
             for (ulong seed = 1; seed <= 32; ++seed)
             {
-                Game game = MakeGame(false, (3, 4, true, true), (4, 3, true, true), (7, 7, true, true));
+                Game game = MakeGame(
+                    false,
+                    (3, 4, true, true),
+                    (4, 3, true, true),
+                    (7, 7, true, true)
+                );
                 game.Board.Random = GameRandom.New(seed)!.Value;
                 GameRandom expectedRandom = game.Board.Random;
                 Node[] candidates = { game.Board.At(3, 4)!.Value, game.Board.At(4, 3)!.Value };
-                Node expected = candidates[expectedRandom.NextInt(0, candidates.Length)!.Value];
+                Node expected = candidates[expectedRandom.NextInt(0..candidates.Length)!.Value];
                 _ = Alpha(game).GetView(game);
                 _ = Alpha(game).GetView(game);
                 Assert.True(game.Roles[0].JudgeAction(AlphaBlood.New(0), game));
@@ -223,7 +265,9 @@ namespace MistForest.Core.Tests.Refactored.Roles
         [Theory]
         [InlineData(false)]
         [InlineData(true)]
-        public static void HasActionLeft_WhenTrappedAndBloodIsCoolingDown_StaysTrueBecauseOwnGridIsAttackable(bool withAlliedFort)
+        public static void HasActionLeft_WhenTrappedAndBloodIsCoolingDown_StaysTrueBecauseOwnGridIsAttackable(
+            bool withAlliedFort
+        )
         {
             Game game = MakeGame(false, (7, 7, true, true));
             Assert.True(game.ExecuteAction(AlphaBlood.New(0)));
@@ -232,7 +276,9 @@ namespace MistForest.Core.Tests.Refactored.Roles
             AlphaUnit alpha = Alpha(game);
             if (withAlliedFort)
             {
-                game.AddBuilding(FortBuilder.New().SetOwner(0)!.SetHealth(UnitsPerPoint)!.SetPos(alpha.Position)!);
+                game.AddBuilding(
+                    FortBuilder.New().SetOwner(0)!.SetHealth(UnitsPerPoint)!.SetPos(alpha.Position)!
+                );
             }
             foreach ((int row, int col) in new[] { (2, 3), (4, 3), (3, 2), (3, 4) })
             {
@@ -266,19 +312,23 @@ namespace MistForest.Core.Tests.Refactored.Roles
         {
             private readonly bool _detectable;
             public override bool CanBeDetected => _detectable;
+
             public DetectionUnit(int id, int roleId, Node position, bool detectable, bool alive)
             {
                 NewBase(this, id, roleId, position);
                 Health = alive ? 3 * HalfPoint : 0;
                 _detectable = detectable;
             }
+
             public override Unit Clone()
             {
                 DetectionUnit target = new(Id, RoleId, Position, _detectable, Alive);
                 CloneBase(target);
                 return target;
             }
+
             public override UnitView GetView(Game game) => throw new NotSupportedException();
+
             public override bool HasAction(GameAction action) => action is GeneralEnd;
         }
 
@@ -286,40 +336,63 @@ namespace MistForest.Core.Tests.Refactored.Roles
         {
             private readonly bool _detectable;
             private readonly bool _alive;
+
             public DetectionUnitBuilder(Node position, bool detectable, bool alive)
             {
                 SetPosition(position);
                 _detectable = detectable;
                 _alive = alive;
             }
-            public override Unit? Build() => Built ??= new DetectionUnit(Id!.Value, RoleId!.Value,
-                Position!.Value, _detectable, _alive);
+
+            public override Unit? Build() =>
+                Built ??= new DetectionUnit(
+                    Id!.Value,
+                    RoleId!.Value,
+                    Position!.Value,
+                    _detectable,
+                    _alive
+                );
         }
 
         private sealed class DetectionRole : Role
         {
             private readonly Unit[] _units;
+
             public DetectionRole(int id, int playerId, Unit[] units)
             {
                 NewBase(this, id, playerId);
                 _units = units;
             }
-            public override Role Clone() => new DetectionRole(Id, PlayerId, _units.Select(unit => unit.Clone()).ToArray());
+
+            public override Role Clone() =>
+                new DetectionRole(Id, PlayerId, _units.Select(unit => unit.Clone()).ToArray());
+
             public override ReadOnlySpan<Unit> GetUnits() => _units;
+
             public override bool HasActionLeft(Game game) => false;
+
             public override bool JudgeAction(GameAction action, Game game) => action is GeneralEnd;
+
             public override void ExecuteAction(GameAction action, Game game)
             {
-                foreach (Unit unit in _units) unit.GeneralEnd((GeneralEnd)action, game);
+                foreach (Unit unit in _units)
+                    unit.GeneralEnd((GeneralEnd)action, game);
             }
         }
 
         private sealed class DetectionRoleBuilder : RoleBuilder
         {
-            public DetectionRoleBuilder(UnitBuilder[] units) : base(units) { }
+            public DetectionRoleBuilder(UnitBuilder[] units)
+                : base(units) { }
+
             public override bool CanInitialStay(Board board) => true;
-            public override Role? Build() => Built ??= new DetectionRole(Id!.Value, PlayerId!.Value,
-                UnitBuilder.Select(unit => unit.Build()!).ToArray());
+
+            public override Role? Build() =>
+                Built ??= new DetectionRole(
+                    Id!.Value,
+                    PlayerId!.Value,
+                    UnitBuilder.Select(unit => unit.Build()!).ToArray()
+                );
         }
     }
 }

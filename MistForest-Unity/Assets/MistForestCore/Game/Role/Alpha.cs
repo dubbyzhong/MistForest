@@ -18,6 +18,7 @@ namespace MistForest.Core.GameRefactored.Roles
             return new() { CallerUnitId = callerUnitId };
         }
     }
+
     /// <summary>
     /// Records Alpha's casting position as a public Blood event.
     /// </summary>
@@ -25,6 +26,7 @@ namespace MistForest.Core.GameRefactored.Roles
     {
         public int UnitId { get; }
         public Node Position { get; }
+
         private AlphaBloodEvent(int unitId, Node position)
         {
             UnitId = unitId;
@@ -33,6 +35,7 @@ namespace MistForest.Core.GameRefactored.Roles
 
         public static AlphaBloodEvent New(int unitId, Node position) => new(unitId, position);
     }
+
     /// <summary>
     /// Records the detected target position for Alpha's owner only.
     /// </summary>
@@ -51,8 +54,8 @@ namespace MistForest.Core.GameRefactored.Roles
 
         public override bool IsVisibleTo(int playerId) => playerId == PlayerId;
 
-        public static AlphaBloodResultEvent New(int playerId, int unitId, Node? target)
-            => new(playerId, unitId, target);
+        public static AlphaBloodResultEvent New(int playerId, int unitId, Node? target) =>
+            new(playerId, unitId, target);
     }
 
     public class AlphaAttack : Action, IAlphaAction
@@ -80,7 +83,12 @@ namespace MistForest.Core.GameRefactored.Roles
         private AlphaAttackEvent(int attackerId, int[] unitIds, int? buildingId, Node target)
             : base(attackerId, unitIds, buildingId, target) { }
 
-        public static AlphaAttackEvent New(int attackerId, int[] unitIds, int? buildingId, Node target)
+        public static AlphaAttackEvent New(
+            int attackerId,
+            int[] unitIds,
+            int? buildingId,
+            Node target
+        )
         {
             return new(attackerId, unitIds, buildingId, target);
         }
@@ -165,17 +173,15 @@ namespace MistForest.Core.GameRefactored.Roles
 
         public override Unit Clone()
         {
-            AlphaUnit target = new()
-            {
-                _bloodCooldown = _bloodCooldown,
-            };
+            AlphaUnit target = new() { _bloodCooldown = _bloodCooldown };
             CloneBase(target);
             return target;
         }
 
         public override bool HasAction(Action action) => action is IAlphaAction;
 
-        internal bool CanBlood() => Alive && !End && !IsSilenced && IsFirstAction && _bloodCooldown.IsReady;
+        internal bool CanBlood() =>
+            Alive && !End && !IsSilenced && IsFirstAction && _bloodCooldown.IsReady;
 
         internal void AlphaBlood(Game game)
         {
@@ -193,8 +199,11 @@ namespace MistForest.Core.GameRefactored.Roles
                 {
                     foreach (Unit unit in role.GetUnits())
                     {
-                        if (!unit.Alive || !unit.CanBeDetected
-                            || game.Board.Distance(origin, unit.Position) is not int distance)
+                        if (
+                            !unit.Alive
+                            || !unit.CanBeDetected
+                            || game.Board.Distance(origin, unit.Position) is not int distance
+                        )
                         {
                             continue;
                         }
@@ -214,7 +223,7 @@ namespace MistForest.Core.GameRefactored.Roles
             {
                 0 => null,
                 1 => nearest[0],
-                _ => nearest[game.Board.Random.NextInt(0, nearest.Count)!.Value],
+                _ => nearest[game.Board.Random.NextInt(0..nearest.Count)!.Value],
             };
             _bloodCooldown = _bloodCooldown.Use(AlphaConsts.AlphaBloodCooldownTurns);
             game.Events.Add(AlphaBloodEvent.New(Id, origin));
@@ -300,7 +309,12 @@ namespace MistForest.Core.GameRefactored.Roles
         {
             ++AttackUsed;
             End = true;
-            var (unitIds, buildingId) = ResolveSingleGridAttack(target, AttackDamage, DamageType.Melee, game);
+            var (unitIds, buildingId) = ResolveSingleGridAttack(
+                target,
+                AttackDamage,
+                DamageType.Melee,
+                game
+            );
             game.Events.Add(AlphaAttackEvent.New(Id, unitIds, buildingId, target));
         }
 
@@ -316,18 +330,21 @@ namespace MistForest.Core.GameRefactored.Roles
                 || MoveUsed == 0 && AttackUsed == 0
                 || HasBuildOrDemolishTarget(game);
         }
+
         public override UnitView GetView(Game game)
         {
             bool active = Alive && !End;
             bool canMove = active && AttackUsed == 0 && MoveUsed < MoveDistance;
             Node[] attackNodes = CanAttackGeneral() ? AttackNodes(game) : Array.Empty<Node>();
-            bool canBuild = active && IsFirstAction
-                && !game.Board.GetGrid(Position)!.HasBlockingBuilding(game);
+            bool canBuild =
+                active && IsFirstAction && !game.Board.GetGrid(Position)!.HasBlockingBuilding(game);
 
             return AlphaUnitView.New(
-                canMoveGrids: Box.New(canMove
-                    ? MoveEntries(game)
-                    : Array.Empty<(Node node, int distance, Node? lastNode)>()),
+                canMoveGrids: Box.New(
+                    canMove
+                        ? MoveEntries(game)
+                        : Array.Empty<(Node node, int distance, Node? lastNode)>()
+                ),
                 canAttackGrids: Box.New(attackNodes),
                 canAttackRushGrids: Box.New(AttackRushNodes(attackNodes, game)),
                 canDemolishGrids: Box.New(DemolishNodes(game)),
@@ -377,7 +394,13 @@ namespace MistForest.Core.GameRefactored.Roles
                 CanBlood = canBlood,
                 BloodCooldown = bloodCooldown,
             };
-            return NewBase(target, canMoveGrids, canBuildFortGrids, canBuildWallGrids, canDemolishGrids)
+            return NewBase(
+                target,
+                canMoveGrids,
+                canBuildFortGrids,
+                canBuildWallGrids,
+                canDemolishGrids
+            )
                 ? target
                 : null;
         }
@@ -385,7 +408,9 @@ namespace MistForest.Core.GameRefactored.Roles
         public override UnitView Clone()
         {
             AlphaUnitView target = new(
-                (Node[])CanAttackGrids.Clone(), (Node[])CanAttackRushGrids.Clone())
+                (Node[])CanAttackGrids.Clone(),
+                (Node[])CanAttackRushGrids.Clone()
+            )
             {
                 CanBlood = CanBlood,
                 BloodCooldown = BloodCooldown,
