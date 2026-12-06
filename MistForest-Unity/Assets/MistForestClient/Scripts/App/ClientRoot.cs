@@ -3,17 +3,26 @@ using System.Collections.Generic;
 using System.Net.WebSockets;
 using System.Threading.Tasks;
 using MistForest.Client.Consts;
-using MistForest.Core.Protocol;
+using MistForest.Core.Protocol.Wire.Auth;
+using MistForest.Core.Protocol.Wire.Lobby;
+using MistForestCore.Utils;
 using UnityEngine;
+using UnityEngine.Serialization;
+using static MistForest.Client.App.AuthClient;
+using static MistForest.Client.App.ClientSession;
 
 namespace MistForest.Client.App
 {
     public sealed class ClientRoot : MonoBehaviour
     {
-        [SerializeField]
-        private string serverUrl = $"ws://localhost:{GeneralConsts.DefaultPort}/ws";
+        [SerializeField, FormerlySerializedAs("serverUrl")]
+        private string _serverUrl = $"ws://localhost:{GeneralConsts.DefaultPort}/ws";
 
-        private readonly List<UnityEngine.Object> _startupResources = new();
+        [SerializeField, FormerlySerializedAs("apiBaseUrl")]
+        private string _apiBaseUrl = $"http://localhost:{GeneralConsts.DefaultPort}";
+        private AuthClient _authClient = null!;
+
+        private readonly List<UnityEngine.Object> _startupResources = [];
 
         public ClientSession Session { get; set; } = null!;
 
@@ -23,15 +32,135 @@ namespace MistForest.Client.App
 
             DontDestroyOnLoad(gameObject);
 
-            Session = ClientSession.New();
+            _authClient = New(_apiBaseUrl);
+
+            Session = New();
             Session.RoomCreated += (response) => OnRoomCreated(ref response);
             Session.Error += OnError;
             Session.Disconnected += OnDisconnected;
         }
 
-        public Task ConnectAsync()
+        /// <summary>
+        ///
+        /// </summary>
+        /// <returns>
+        /// ErrorType:
+        /// <see cref = "PostError"/>,
+        /// <see cref = "RestoreSessionError"/>,
+        /// <see cref = "ConnectAndAuthenticateError"/>
+        /// </returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public async Task<Result<UnitType, Error>> TryRestoreAsync()
         {
-            return Session.ConnectAsync(serverUrl);
+            var result = await _authClient.RestoreSessionAsync();
+
+            Func<Task<Result<UnitType, Error>>> task = result switch
+            {
+                Ok<RestoreSessionResponse, Error> ok
+                    when ok.Value is RestoreSessionResponse response => async () =>
+                {
+                    return (
+                        (
+                            await Session.ConnectAndAuthenticateAsync(
+                                _serverUrl,
+                                response.WebSocketTicket
+                            )
+                        ).MapErr(error => error as Error)
+                    );
+                },
+                Err<RestoreSessionResponse, Error> err => async () => err.Map(_ => new UnitType()),
+                _ => throw new NotImplementedException(),
+            };
+            return await task();
+        }
+
+        /// <summary>
+        ///
+        /// </summary>
+        /// <param name="displayName"></param>
+        /// <returns>
+        /// ErrorType:
+        /// <see cref = "PostError"/>,
+        /// <see cref = "CreateGuestError"/>,
+        /// <see cref = "ConnectAndAuthenticateError"/>
+        /// </returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public async Task<Result<UnitType, Error>> CreateGuestAsync(string displayName)
+        {
+            var result = await _authClient.CreateGuestAsync(displayName);
+            Func<Task<Result<UnitType, Error>>> task = result switch
+            {
+                Ok<CreateGuestResponse, Error> ok when ok.Value is CreateGuestResponse response =>
+                    async () =>
+                    {
+                        return (
+                            await Session.ConnectAndAuthenticateAsync(
+                                _serverUrl,
+                                response.WebSocketTicket
+                            )
+                        ).MapErr(error => error as Error);
+                    },
+                Err<CreateGuestResponse, Error> err => async () => err.Map(_ => new UnitType()),
+                _ => throw new NotImplementedException(),
+            };
+            return await task();
+        }
+
+        public async Task<Result<UnitType, Error>> RegisteredLoginAsync(
+            string loginIdentifier,
+            string password
+        )
+        {
+            Result<RegisteredLoginResponse, RegisteredLoginError> login;
+            try
+            {
+                login = await _authClient.RegisteredLoginAsync(loginIdentifier, password);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogException(exception, this);
+                return new Err<UnitType, Error>(new PostError.ConnectFail());
+            }
+
+            if (login is Err<RegisteredLoginResponse, RegisteredLoginError> error)
+                return new Err<UnitType, Error>(error.Value);
+
+            if (login is not Ok<RegisteredLoginResponse, RegisteredLoginError> success)
+                throw new InvalidOperationException("Unexpected registered login result.");
+
+            await Session.DisconnectAsync(
+                (int)WebSocketCloseStatus.NormalClosure,
+                "Switching account"
+            );
+            return (
+                await Session.ConnectAndAuthenticateAsync(
+                    _serverUrl,
+                    success.Value.WebSocketTicket
+                )
+            ).MapErr(error => error as Error);
+        }
+
+        public Task<Result<RegisterStartResponse, RegisterStartError>> RegisterStartAsync(
+            string email,
+            string displayName,
+            string password,
+            Language emailLanguage
+        )
+        {
+            return _authClient.RegisterStartAsync(email, displayName, password, emailLanguage);
+        }
+
+        public Task<Result<RegisterVerifyResponse, RegisterVerifyError>> RegisterVerifyAsync(
+            string registrationId,
+            string code
+        )
+        {
+            return _authClient.RegisterVerifyAsync(registrationId, code);
+        }
+
+        public Task ConnectAsync(string ticket)
+        {
+            return Session.ConnectAndAuthenticateAsync(_serverUrl, ticket);
         }
 
         public void RetainStartupResources(IReadOnlyList<UnityEngine.Object> assets)
@@ -48,7 +177,7 @@ namespace MistForest.Client.App
             _startupResources.Clear();
         }
 
-        private async void Start() { }
+        private void Start() { }
 
         private void Update()
         {

@@ -15,8 +15,26 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-Chinese (Simplified) (zh-CN)
   m_GUID: 18299d35e91a85bc5a5037b5de809f63
   m_SerializeEntries:
-  - m_GUID: f604ff2f922f0b3648537048e9e5a2ca
-    m_Address: UI String Table Collection_zh-CN
+  - m_GUID: 235d60540cd2e1304ae5e7533993aaa9
+    m_Address: Dialog String Table_zh-CN
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-CN
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f52024bb521b75e4b489f4879a64293
+    m_Address: StatusText String Table_zh-CN
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-CN
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6eed68fc778a174c18484528ae0ca2ef
+    m_Address: LoginPanel String Table_zh-CN
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-CN
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cbee8453321708d379054ee37531a7b9
+    m_Address: GuestName String Table_zh-CN
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-zh-CN

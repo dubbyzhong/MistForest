@@ -1,0 +1,43 @@
+{
+  "status": "PASS",
+  "unity": "6000.6.5f1",
+  "client_compilation": {
+    "status": "PASS",
+    "sources": 27,
+    "references": 297,
+    "errors": 0,
+    "warnings": 1,
+    "compiler": "Roslyn 10.0.401 / C#12 / nullable enabled",
+    "networkCalls": 0
+  },
+  "play_mode_checks": [
+    "runtime initially hidden",
+    "one status line, no title or buttons",
+    "show starts at zero dots and blocks pointer",
+    "modal takes keyboard focus",
+    "dots render: Connecting .",
+    "dots render: Connecting ..",
+    "dots render: Connecting ...",
+    "dots render: Connecting ",
+    "hide restores valid focus and pointer access",
+    "animation stops after hide",
+    "repeated hide does not steal focus",
+    "zh-CN connecting localized",
+    "dots render: 连接中 .",
+    "en-US connecting localized",
+    "dots render: Connecting .",
+    "hide invalidates pending localization",
+    "repeated show replaces text and resets dots",
+    "dots render: Second .",
+    "disable closes dialog",
+    "reenable and Close reusable"
+  ],
+  "scene_binding": "PASS",
+  "panel": {
+    "width": 480,
+    "height": 180,
+    "existing_png": "Assets/MistForestClient/Art/UI/Loading/DialogV2/dialog_panel.png"
+  },
+  "new_bitmap_assets": false,
+  "live_server_requests": false
+}

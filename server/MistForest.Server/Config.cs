@@ -1,3 +1,4 @@
+using System;
 using MistForest.Server.Utils;
 using Serilog;
 using Serilog.Events;
@@ -10,50 +11,74 @@ namespace MistForest.Server
         public int Port { get; set; } = 1437;
         public int GlobalMsgCapacity { get; set; } = 1024;
 
-        [TomlInclude]
-        private string _bufferSize { get; set; } = "4KiB";
+        [TomlConverter(typeof(TimeSpanTomlConverter))]
+        public TimeSpan CloseTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
-        public int CloseTimeout { get; set; } = 5;
+        [TomlConverter(typeof(SizeTomlConverter))]
+        public int BufferSize { get; set; } = 4096;
 
-        public int BufferSize => ParseSize.Parse(_bufferSize) ?? 4096;
-        public LogConfig Log { get; set; }
-
-        public ServerConfig() => Log = new();
+        [TomlConverter(typeof(SizeTomlConverter))]
+        public int MaxPendingSize { get; set; } = 4096 * 16;
+        public int SessionIdBytes { get; set; } = 16;
+        public LogConfig Log { get; set; } = new();
+        public AuthConfig Auth { get; set; } = new();
 
         public class LogConfig
         {
-            public string Level { get; set; } = "Debug";
+            [TomlConverter(typeof(LogLevelTomlConverter))]
+            public LogEventLevel Level { get; set; } = LogEventLevel.Debug;
             public string Path { get; set; } = "./logs";
-            public string Roll { get; set; } = "Day";
+
+            [TomlConverter(typeof(RollTomlConverter))]
+            public RollingInterval Roll { get; set; } = RollingInterval.Day;
             public int RetainCount { get; set; } = 30;
+        }
 
-            public LogEventLevel ParseLogLevel()
-            {
-                return Level.ToLowerInvariant() switch
-                {
-                    "verbose" => LogEventLevel.Verbose,
-                    "debug" or "dbg" => LogEventLevel.Debug,
-                    "information" or "info" or "inf" => LogEventLevel.Information,
-                    "warning" or "warn" or "wrn" => LogEventLevel.Warning,
-                    "error" or "err" => LogEventLevel.Error,
-                    "fatal" => LogEventLevel.Fatal,
-                    _ => LogEventLevel.Debug,
-                };
-            }
+        public class AuthConfig
+        {
+            [TomlConverter(typeof(TimeSpanTomlConverter))]
+            public TimeSpan WebSocketTicketLifetime { get; set; } = TimeSpan.FromSeconds(60);
 
-            public RollingInterval ParseRoll()
-            {
-                return Roll.ToLowerInvariant() switch
-                {
-                    "infinite" or "inf" => RollingInterval.Infinite,
-                    "year" => RollingInterval.Year,
-                    "month" => RollingInterval.Month,
-                    "day" or "d" => RollingInterval.Day,
-                    "hour" or "h" => RollingInterval.Hour,
-                    "minute" or "min" => RollingInterval.Minute,
-                    _ => RollingInterval.Day,
-                };
-            }
+            [TomlConverter(typeof(TimeSpanTomlConverter))]
+            public TimeSpan AuthenticationTimeout { get; set; } = TimeSpan.FromSeconds(5);
+
+            [TomlConverter(typeof(SizeTomlConverter))]
+            public int AuthenticationBufferSize { get; set; } = 1024;
+
+            [TomlConverter(typeof(DurationTomlConverter))]
+            public Duration GuestIdleExpiry { get; set; } =
+                DurationBuilder.New().SetDays(90).Build();
+
+            [TomlConverter(typeof(DurationTomlConverter))]
+            public Duration GuestAbsoluteExpiry { get; set; } =
+                DurationBuilder.New().SetYears(1).Build();
+
+            [TomlConverter(typeof(DurationTomlConverter))]
+            public Duration RegisteredIdleExpiry { get; set; } =
+                DurationBuilder.New().SetYears(1).Build();
+
+            [TomlConverter(typeof(DurationTomlConverter))]
+            public Duration RegisteredAbsoluteExpiry { get; set; } =
+                DurationBuilder.New().SetYears(2).Build();
+
+            [TomlConverter(typeof(DurationTomlConverter))]
+            public Duration DatabaseDeltaTimeFromCookie { get; set; } =
+                DurationBuilder.New().SetSpan(TimeSpan.FromSeconds(30)).Build();
+
+            [TomlConverter(typeof(TimeSpanTomlConverter))]
+            public TimeSpan AuthCleanInterval { get; set; } = TimeSpan.FromHours(1);
+
+            [TomlConverter(typeof(DurationTomlConverter))]
+            public Duration ExpirySavingDuration { get; set; } =
+                DurationBuilder.New().SetDays(30).Build();
+
+            [TomlConverter(typeof(TimeSpanTomlConverter))]
+            public TimeSpan RegistrationCodeExpiry { get; set; } = TimeSpan.FromMinutes(10);
+
+            public int SessionTokenBytes { get; set; } = 32;
+            public int WebTicketBytes { get; set; } = 32;
+            public int AccountIdBytes { get; set; } = 16;
+            public int RegistrationIdLength { get; set; } = 16;
         }
     }
 }

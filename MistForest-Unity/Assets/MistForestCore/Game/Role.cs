@@ -481,7 +481,7 @@ namespace MistForest.Core.GameRefactored
                 }
                 if (filteredNodes.Count > 0)
                 {
-                    int randomIndex = game.Board.Random.NextInt(0, filteredNodes.Count)!.Value;
+                    int randomIndex = game.Board.Random.NextInt(0..filteredNodes.Count)!.Value;
                     game.Events.Add(
                         WhirlpoolAttachEvent.New(Id, GetPath(filteredNodes[randomIndex]))
                     );

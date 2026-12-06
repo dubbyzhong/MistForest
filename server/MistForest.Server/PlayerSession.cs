@@ -8,40 +8,22 @@ namespace MistForest.Server
 {
     public class PlayerSession
     {
-        public string SessionId { get; set; }
+        public string ConnectionId { get; set; }
+        public string AccountId { get; set; }
         public WebSocket WebSocket { get; set; }
         private readonly SemaphoreSlim _sendLock = new(initialCount: 1, maxCount: 1);
-        public string? RoomId;
+        public Room? Room;
 
-        private PlayerSession(string sessionId, WebSocket webSocket)
+        private PlayerSession(string sessionId, string accountId, WebSocket webSocket)
         {
-            SessionId = sessionId;
+            ConnectionId = sessionId;
             WebSocket = webSocket;
+            AccountId = accountId;
         }
 
-        public static PlayerSession New(string sessionId, WebSocket webSocket)
+        public static PlayerSession New(string sessionId, string accountId, WebSocket webSocket)
         {
-            return new PlayerSession(sessionId, webSocket) { RoomId = null };
-        }
-
-        public async Task Close(CancellationToken stoppingToken)
-        {
-            CancellationTokenSource closeToken = new(
-                TimeSpan.FromSeconds(Program.ServerConfig.CloseTimeout)
-            );
-            await _sendLock.WaitAsync(stoppingToken);
-            try
-            {
-                await WebSocket.CloseAsync(
-                    WebSocketCloseStatus.NormalClosure,
-                    "Close session",
-                    closeToken.Token
-                );
-            }
-            finally
-            {
-                _sendLock.Release();
-            }
+            return new PlayerSession(sessionId, accountId, webSocket) { Room = null };
         }
 
         public async Task CloseOutputAsync(CancellationToken stoppingToken)
@@ -59,13 +41,23 @@ namespace MistForest.Server
             CancellationToken stoppingToken
         )
         {
-            CancellationTokenSource closeToken = new(
-                TimeSpan.FromSeconds(Program.ServerConfig.CloseTimeout)
-            );
+            CancellationTokenSource closeToken = new(Program.ServerConfig.CloseTimeout);
             await _sendLock.WaitAsync(stoppingToken);
             try
             {
-                await WebSocket.CloseOutputAsync(status, description, closeToken.Token);
+                switch (WebSocket.State)
+                {
+                    case WebSocketState.Open:
+                        await WebSocket.CloseAsync(status, description, closeToken.Token);
+                        break;
+                    case WebSocketState.CloseReceived:
+                        await WebSocket.CloseOutputAsync(
+                            WebSocket.CloseStatus ?? WebSocketCloseStatus.NormalClosure,
+                            WebSocket.CloseStatusDescription ?? "close session",
+                            stoppingToken
+                        );
+                        break;
+                }
             }
             finally
             {

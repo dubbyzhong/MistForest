@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Primitives;
 using MistForest.Core.GameMap;
 using MistForest.Core.Protocol;
+using MistForest.Core.Protocol.Wire.Lobby;
 using Serilog;
 
 namespace MistForest.Server
@@ -14,7 +15,7 @@ namespace MistForest.Server
     public class Room
     {
         public string Id { get; set; }
-        public List<string> SessionIds { get; set; }
+        public List<string> ConnectionIds { get; set; }
         public GameMode Mode { get; set; }
         public int PlayerCount { get; set; }
         public int TeamCount { get; set; }
@@ -24,6 +25,7 @@ namespace MistForest.Server
         private Task? _loopTask;
         private readonly CancellationTokenSource _forceStop;
         public Task Completion => _loopTask ?? Task.CompletedTask;
+        private Channel<InboundMessage> _globalMsgChannel;
 
         private Room(
             string id,
@@ -31,15 +33,17 @@ namespace MistForest.Server
             GameMode mode,
             ServerConfig serverConfig,
             Channel<InboundMessage> msgChannel,
-            CancellationTokenSource forceStop
+            CancellationTokenSource forceStop,
+            Channel<InboundMessage> globalMsgChannel
         )
         {
             Id = id;
-            SessionIds = sessionIds;
+            ConnectionIds = sessionIds;
             Mode = mode;
             _serverConfig = serverConfig;
             _msgChannel = msgChannel;
             _forceStop = forceStop;
+            _globalMsgChannel = globalMsgChannel;
         }
 
         public static Room New(
@@ -49,7 +53,8 @@ namespace MistForest.Server
             int playerCount,
             int teamCount,
             RoomStatus status,
-            ServerConfig serverConfig
+            ServerConfig serverConfig,
+            Channel<InboundMessage> globalMsgChannel
         )
         {
             return new(
@@ -65,7 +70,8 @@ namespace MistForest.Server
                         SingleWriter = false,
                     }
                 ),
-                forceStop: new()
+                forceStop: new(),
+                globalMsgChannel
             )
             {
                 PlayerCount = playerCount,
@@ -77,7 +83,8 @@ namespace MistForest.Server
         public static Room? FromMsg(
             ref CreateRoomRequest createRoomRequest,
             string sessionId,
-            ServerConfig serverConfig
+            ServerConfig serverConfig,
+            Channel<InboundMessage> globalMsgChannel
         )
         {
             static GameMode? FromModeStr(string modeStr)
@@ -125,7 +132,8 @@ namespace MistForest.Server
                 createRoomRequest.PlayerCount,
                 createRoomRequest.TeamCount,
                 RoomStatus.Prepare,
-                serverConfig
+                serverConfig,
+                globalMsgChannel
             );
 
             [GeneratedRegex("^([0-9]+),([0-9]+)$")]
@@ -161,6 +169,13 @@ namespace MistForest.Server
                             break;
                         case ClientDisconnected disconnected:
                             HandleClientDisconnected(disconnected);
+                            if (ConnectionIds.Count == 0)
+                            {
+                                await _globalMsgChannel.Writer.WriteAsync(
+                                    RoomPayload.RoomCompleted.New(this),
+                                    forceStop
+                                );
+                            }
                             break;
                     }
                 }
@@ -170,8 +185,8 @@ namespace MistForest.Server
 
         private void HandleClientDisconnected(ClientDisconnected disconnected)
         {
-            SessionIds.Remove(disconnected.SessionId);
-            if (SessionIds.Count == 0)
+            ConnectionIds.Remove(disconnected.Session.ConnectionId);
+            if (ConnectionIds.Count == 0)
             {
                 Complete();
                 Log.Information($"Room {Id} completed");

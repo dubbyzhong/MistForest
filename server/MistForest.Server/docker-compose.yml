@@ -1,0 +1,15 @@
+services:
+  mist-forest-pg:
+    image: postgres:18
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: mist-forest
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql:rw
+
+volumes:
+  pgdata:
+    name: mist-forest-pgdata

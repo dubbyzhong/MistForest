@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using ZLinq;
@@ -8,29 +8,32 @@ namespace MistForest.Server.Manager
 {
     public class RoomManager
     {
-        private readonly ConcurrentDictionary<string, Room> _roomById = new();
+        private readonly ConcurrentDictionary<string, Room> _rooms = new();
 
         public void AddRoom(Room room)
         {
-            _roomById[room.Id] = room;
+            _rooms[room.Id] = room;
             room.Start();
         }
 
-        public Room? GetById(string roomId)
+        public void RemoveIfExisted(Room room)
         {
-            return _roomById.TryGetValue(roomId, out Room? room) ? room : null;
+            if (_rooms.TryGetValue(room.Id, out var oldRoom) && ReferenceEquals(oldRoom, room))
+            {
+                _rooms.Remove(room.Id, out _);
+            }
         }
 
         public async Task StopAllAsync()
         {
-            foreach (Room room in _roomById.Values)
+            foreach (Room room in _rooms.Values)
             {
                 room.Complete();
             }
 
-            await Task.WhenAll(_roomById.Values.Select(room => room.Completion));
+            await Task.WhenAll(_rooms.Values.Select(room => room.Completion));
 
-            _roomById.Clear();
+            _rooms.Clear();
         }
     }
 }

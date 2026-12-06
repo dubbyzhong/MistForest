@@ -15,8 +15,26 @@ MonoBehaviour:
   m_GroupName: Localization-String-Tables-English (United States) (en-US)
   m_GUID: d385a148ec05dc8b482275c995e912c5
   m_SerializeEntries:
-  - m_GUID: e0568f17ecbdeb359ac559901b3f0149
-    m_Address: UI String Table Collection_en-US
+  - m_GUID: 25d9eb6f91b2b5aa6963c864b458192d
+    m_Address: Dialog String Table_en-US
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en-US
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 434cad7e919e4581f955426fe9d43d39
+    m_Address: LoginPanel String Table_en-US
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en-US
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5daf746e889c94ec2b84160b24db1c1a
+    m_Address: StatusText String Table_en-US
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-en-US
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e73981618c27fc151bc3ace0e69d2ef2
+    m_Address: GuestName String Table_en-US
     m_ReadOnly: 1
     m_SerializedLabels:
     - Locale-en-US

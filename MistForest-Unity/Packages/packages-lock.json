@@ -14,6 +14,15 @@
       "dependencies": {},
       "hash": "acc1c7bc9ea34c33b830e40316fca52553878d29"
     },
+    "com.github.kou-yeung.webglinput": {
+      "version": "https://github.com/kou-yeung/WebGLInput.git?path=Assets/WebGLSupport",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.ugui": "1.0.0~"
+      },
+      "hash": "ed85e3ab3bdbb29f972d22feb587ced44975c457"
+    },
     "com.unity.2d.animation": {
       "version": "16.0.1",
       "depth": 0,

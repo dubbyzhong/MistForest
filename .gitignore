@@ -11,6 +11,7 @@ Temp
 Library
 Logs
 UserSettings
+logs/
 .vsconfig
 
 # Operating system files

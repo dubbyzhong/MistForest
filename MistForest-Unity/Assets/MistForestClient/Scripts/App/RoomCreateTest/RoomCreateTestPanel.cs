@@ -1,5 +1,5 @@
 using System;
-using MistForest.Core.Protocol;
+using MistForest.Core.Protocol.Wire.Lobby;
 using NativeWebSocket;
 using TMPro;
 using UnityEngine;
@@ -31,11 +31,13 @@ namespace MistForest.Client.App.RoomCreateTest
         private TMP_Text _statusText = null!;
 
         private ClientSession _session => _clientRoot.Session;
+        private Action<CreateRoomResponse> _onRoomCreated = null!;
 
         // Start is called once before the first execution of Update after the MonoBehaviour is created
         void Start()
         {
-            _session.RoomCreated += (response) => OnRoomCreated(ref response);
+            _onRoomCreated = (response) => OnRoomCreated(ref response);
+            _session.RoomCreated += _onRoomCreated;
             _session.Error += OnError;
             _session.Disconnected += OnDisconnected;
         }
@@ -132,7 +134,7 @@ namespace MistForest.Client.App.RoomCreateTest
             {
                 return;
             }
-            _session.RoomCreated -= (response) => OnRoomCreated(ref response);
+            _session.RoomCreated -= _onRoomCreated;
             _session.Error -= OnError;
             _session.Disconnected -= OnDisconnected;
         }

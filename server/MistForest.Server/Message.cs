@@ -1,6 +1,7 @@
 using System;
 using System.Text.Json;
 using MistForest.Core.Protocol;
+using MistForest.Core.Protocol.Wire;
 
 namespace MistForest.Server
 {
@@ -35,13 +36,28 @@ namespace MistForest.Server
 
     public sealed record ClientDisconnected : InboundMessage
     {
-        public string SessionId;
+        public PlayerSession Session { get; set; }
 
-        private ClientDisconnected(string sessionId) => SessionId = sessionId;
+        private ClientDisconnected(PlayerSession session) => Session = session;
 
-        public static ClientDisconnected New(string sessionId)
+        public static ClientDisconnected New(PlayerSession session)
         {
-            return new ClientDisconnected(sessionId);
+            return new ClientDisconnected(session);
+        }
+    }
+
+    public abstract record RoomPayload : InboundMessage
+    {
+        public sealed record RoomCompleted : RoomPayload
+        {
+            public Room Room { get; set; }
+
+            private RoomCompleted(Room room) => Room = room;
+
+            public static RoomCompleted New(Room room)
+            {
+                return new RoomCompleted(room);
+            }
         }
     }
 }

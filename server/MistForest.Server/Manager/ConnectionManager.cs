@@ -1,60 +1,51 @@
-using System;
 using System.Collections.Concurrent;
-using System.Net.WebSockets;
-using MistForest.Core.Utils;
-using Serilog;
+using System.Collections.Generic;
+using System.Threading;
 
 namespace MistForest.Server.Manager
 {
     public class ConnectionManager
     {
-        private readonly ConcurrentDictionary<string, PlayerSession> _sessionsById = new();
-        private readonly ConcurrentDictionary<WebSocket, PlayerSession> _sessionsBySocket = new();
+        private readonly Lock _gate = new();
+        private readonly ConcurrentDictionary<string, PlayerSession> _sessions = new();
 
-        public PlayerSession? AddSession(string sessionId, Box<WebSocket> webSocket)
+        public PlayerSession? ReplaceSession(PlayerSession newSession)
         {
-            if (webSocket.TryTake() is not WebSocket webSocketItem)
+            lock (_gate)
             {
-                return null;
-            }
-            PlayerSession session = PlayerSession.New(sessionId, webSocketItem);
-            _sessionsBySocket[webSocketItem] = session;
-            _sessionsById[sessionId] = session;
-            return session;
-        }
-
-        public PlayerSession? GetById(string sessionId)
-        {
-            return _sessionsById.TryGetValue(sessionId, out PlayerSession? session)
-                ? session
-                : null;
-        }
-
-        public void RemoveBySocket(WebSocket webSocket)
-        {
-            if (_sessionsBySocket.TryRemove(webSocket, out PlayerSession? session))
-            {
-                _sessionsById.TryRemove(session.SessionId, out _);
-                Log.Information($"Remove session {session.SessionId}");
+                _sessions.TryGetValue(newSession.AccountId, out var oldSession);
+                _sessions[newSession.AccountId] = newSession;
+                return oldSession;
             }
         }
 
-        public void RemoveById(string sessionId)
+        public bool AddSession(PlayerSession session)
         {
-            if (_sessionsById.TryRemove(sessionId, out PlayerSession? session))
+            lock (_gate)
             {
-                _sessionsBySocket.TryRemove(session.WebSocket, out _);
-                Log.Information($"Remove session {session.SessionId}");
+                return _sessions.TryAdd(session.AccountId, session);
             }
         }
 
-        public void AbortAll()
+        public bool IsExisted(PlayerSession session)
         {
-            foreach (WebSocket webSocket in _sessionsBySocket.Keys)
+            lock (_gate)
             {
-                if (webSocket.State is not WebSocketState.Closed or WebSocketState.Aborted)
+                return _sessions.TryGetValue(session.AccountId, out PlayerSession? current)
+                    && ReferenceEquals(current, session);
+            }
+        }
+
+        public void RemoveIfExisted(PlayerSession session)
+        {
+            lock (_gate)
+            {
+                if (
+                    _sessions.TryGetValue(session.AccountId, out var oldSession)
+                    && ReferenceEquals(oldSession, session)
+                )
                 {
-                    webSocket.Abort();
+                    _sessions.Remove(session.AccountId, out _);
                 }
             }
         }
